@@ -1,0 +1,28 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Extra rules for tanem's published npm libraries. Use it after the default preset.",
+  "extends": [
+    ":pinOnlyDevDependencies",
+    ":semanticCommitsDisabled",
+    ":label(internal)"
+  ],
+  "packageRules": [
+    {
+      "description": "Merge lock file and pin updates too. Each library sets min-release-age in .npmrc, so npm checks the age of everything a refresh brings in.",
+      "matchUpdateTypes": ["lockFileMaintenance", "pin"],
+      "automerge": true
+    },
+    {
+      "description": "Runtime dependencies reach consumers, so they are not internal. A patch or minor bump forwards an upstream fix, which is a bug fix from a consumer's point of view.",
+      "matchDepTypes": ["dependencies"],
+      "labels": ["bug"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "A major bump of a runtime dependency can change what consumers get. Default to breaking; relabel if it turns out not to be.",
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["major"],
+      "labels": ["breaking"]
+    }
+  ]
+}

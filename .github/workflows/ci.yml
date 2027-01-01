@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  # renovate: datasource=npm depName=renovate
+  RENOVATE_VERSION: 45.57.0
+  # Do not run dependencies' install scripts. Without them the validator falls
+  # back from RE2 to plain RegExp, so it checks regular expressions less strictly.
+  NPM_CONFIG_IGNORE_SCRIPTS: "true"
+  NPM_CONFIG_MIN_RELEASE_AGE: "3"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # This does not catch a misspelt preset name in extends, or a misspelt
+      # value in matchUpdateTypes. Check those by hand.
+      - name: Validate the presets and this repository's own config
+        run: npx --yes --package "renovate@$RENOVATE_VERSION" -- renovate-config-validator --strict --no-global default.json library.json renovate.json
