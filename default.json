@@ -1,0 +1,53 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate config for tanem's repositories.",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":rebaseStalePrs"
+  ],
+  "dependencyDashboard": {
+    "enabled": true,
+    "osvVulnerabilitySummary": "all"
+  },
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "logLevelRemap": [
+    {
+      "description": "Expected for the update types in the first package rule. Left as a warning, it would show as a problem on every dependency dashboard.",
+      "matchMessage": "/Some .+ did not have a releaseTimestamp, but as we're running with minimumReleaseAgeBehaviour=timestamp-optional, proceeding/",
+      "newLogLevel": "info"
+    }
+  ],
+  "minimumReleaseAge": "3 days",
+  "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "description": "Renovate has no release date to check when it is about to merge these updates, so requiring one would hold them as pending forever. The age itself stays set: Renovate still passes it to npm when it refreshes a lock file, and still holds a digest back while its tag is too new.",
+      "matchUpdateTypes": [
+        "digest",
+        "lockFileMaintenance",
+        "pin",
+        "pinDigest",
+        "replacement",
+        "rollback"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Merge digest, minor and patch updates once checks pass. Majors wait for review.",
+      "matchUpdateTypes": ["digest", "minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "typescript-eslint still needs TypeScript 6 or older installed as typescript. Remove this once the typescript peer dependency range of its latest release includes 7.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    }
+  ],
+  "toolSettings": {
+    "description": "Let security updates past min-release-age in .npmrc, which would otherwise block a fix less than three days old.",
+    "minimumReleaseAgeExcludeSecurityUpdates": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>tanem/renovate-config",
+    "customManagers:githubActionsVersions"
+  ],
+  "packageRules": [
+    {
+      "description": "Renovate releases several times a day. CI only uses it to validate the presets, so once a month is enough.",
+      "matchPackageNames": ["renovate"],
+      "extends": ["schedule:monthly"]
+    }
+  ]
+}
