@@ -11,7 +11,8 @@ permissions:
 env:
   # renovate: datasource=npm depName=renovate
   RENOVATE_VERSION: 45.57.0
-  # Renovate's validator does not need its dependencies' install scripts.
+  # Do not run dependencies' install scripts. Without them the validator falls
+  # back from RE2 to plain RegExp, so it checks regular expressions less strictly.
   NPM_CONFIG_IGNORE_SCRIPTS: "true"
   NPM_CONFIG_MIN_RELEASE_AGE: "3"
 
